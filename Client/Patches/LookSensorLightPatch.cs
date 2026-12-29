@@ -13,55 +13,57 @@ public class LookSensorLightPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
-        return AccessTools.Method(typeof(LookSensor), nameof(LookSensor.CheckLookSimple));
+        return AccessTools.Method(typeof(EnemyInfo), nameof(EnemyInfo.CheckLookEnemy), new[] { typeof(LookAllDataClass), typeof(float) });
     }
 
     [PatchPrefix]
-    private static bool PatchPrefix(LookSensor __instance, Player from, Player to, ref bool __result)
+    private static bool PatchPrefix(EnemyInfo __instance)
     {
-        if (!ModConfig.ModEnabled.Value || from == null || to == null)
+        if (!ModConfig.ModEnabled.Value || __instance?.Owner == null || __instance.Person == null || __instance.Person.IsAI)
         {
             return true;
         }
 
-        BotOwner bot = from.AIData?.BotOwner;
-        if (bot == null)
-        {
-            return true;
-        }
+        BotOwner bot = __instance.Owner;
 
         // 1. If bot is currently suffering from NVG tube shutdown blackout, line of sight fails
         if (LightDetectionService.IsBotBlind(bot.Id))
         {
-            __result = false;
-            return false; // Skip vanilla vision check while blinded
+            __instance.SetCanShoot(false);
+            __instance.SetVisible(false);
+            return false; // Skip vanilla/SAIN vision check while blinded
         }
 
         return true;
     }
 
     [PatchPostfix]
-    private static void PatchPostfix(LookSensor __instance, Player from, Player to, ref bool __result)
+    private static void PatchPostfix(EnemyInfo __instance)
     {
-        if (!ModConfig.ModEnabled.Value || from == null || to == null)
+        if (!ModConfig.ModEnabled.Value || __instance?.Owner == null || __instance.Person == null || __instance.Person.IsAI)
         {
             return;
         }
 
-        // Only evaluate interactions between AI bots and human player
-        if (to.IsAI)
-        {
-            return;
-        }
-
-        BotOwner bot = from.AIData?.BotOwner;
-        if (bot == null)
+        BotOwner bot = __instance.Owner;
+        Player from = bot.GetPlayer;
+        Player to = __instance.Person as Player;
+        if (from == null || to == null)
         {
             return;
         }
 
         // Evaluate NVG Profile
         NVGProfile nvgProfile = NVGProfile.EvaluateBotNVG(bot);
+
+        // Process Light and Laser Reaction even if target is not yet directly visible
+        LightDetectionService.EvaluateBotLightReaction(bot, to, nvgProfile);
+
+        // Distance clamps only need to clear visibility when bot currently sees or can shoot target
+        if (!__instance.IsVisible && !__instance.CanShoot)
+        {
+            return;
+        }
 
         float dist = Vector3.Distance(from.Position, to.Position);
 
@@ -73,13 +75,15 @@ public class LookSensorLightPatch : ModulePatch
             {
                 if (dist > ModConfig.RainSnowNvgDistanceCap.Value && !LightDetectionService.IsAnyDeviceActive())
                 {
-                    __result = false;
+                    __instance.SetCanShoot(false);
+                    __instance.SetVisible(false);
                     return;
                 }
             }
             else if (dist > nvgProfile.AmbientVisionDistance && !LightDetectionService.IsAnyDeviceActive())
             {
-                __result = false;
+                __instance.SetCanShoot(false);
+                __instance.SetVisible(false);
                 return;
             }
         }
@@ -95,7 +99,8 @@ public class LookSensorLightPatch : ModulePatch
                 float rogueCap = ModConfig.MountedRogueVisionCap.Value;
                 if (dist > rogueCap)
                 {
-                    __result = false;
+                    __instance.SetCanShoot(false);
+                    __instance.SetVisible(false);
                     return;
                 }
             }
@@ -105,7 +110,8 @@ public class LookSensorLightPatch : ModulePatch
                 float stationaryCap = ModConfig.StationaryWeaponNightDistanceCap.Value;
                 if (dist > stationaryCap)
                 {
-                    __result = false;
+                    __instance.SetCanShoot(false);
+                    __instance.SetVisible(false);
                     return;
                 }
             }
@@ -125,14 +131,12 @@ public class LookSensorLightPatch : ModulePatch
 
                 if (dist > maxAllowedSight)
                 {
-                    __result = false;
+                    __instance.SetCanShoot(false);
+                    __instance.SetVisible(false);
                     return;
                 }
             }
         }
-
-        // 4. Process Light and Laser Reaction (Lighthouse beacon, transverse beams, cone alerts)
-        LightDetectionService.EvaluateBotLightReaction(bot, to, nvgProfile);
     }
 
     private static bool IsMountedOnStationaryWeapon(BotOwner bot, Player player)
