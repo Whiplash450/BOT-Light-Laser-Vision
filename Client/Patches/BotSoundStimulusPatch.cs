@@ -16,24 +16,24 @@ public class BotSoundStimulusPatch : ModulePatch
     }
 
     [PatchPrefix]
-    private static void PatchPrefix(IPlayer player, Vector3 position, ref float power, AISoundType soundType)
+    private static void PatchPrefix(IPlayer person, Vector3 position, ref float power, AISoundType type)
     {
-        if (!ModConfig.ModEnabled.Value || !ModConfig.MultiSensoryBoostEnabled.Value || player == null || player.IsAI)
+        if (!ModConfig.ModEnabled.Value || !ModConfig.MultiSensoryBoostEnabled.Value || person == null || person.IsAI)
         {
             return;
         }
 
         // Auditory cues reduce triangulation error for bots within hearing range
         int cueWeight = 1;
-        if (soundType == AISoundType.gun)
+        if (type == AISoundType.gun)
         {
             cueWeight = 3; // Loud unsuppressed gunfire provides maximum acoustic cue
         }
-        else if (soundType == AISoundType.silencedGun)
+        else if (type == AISoundType.silencedGun)
         {
             cueWeight = 2;
         }
-        else if (soundType == AISoundType.step)
+        else if (type == AISoundType.step)
         {
             cueWeight = 1;
         }
