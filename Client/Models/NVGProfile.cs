@@ -74,7 +74,7 @@ public struct NVGProfile
         }
 
         // T-7 Thermal Goggles
-        if (itemName.Contains("t7") || itemName.Contains("thermal") || templateId == "5a1eaa87fcdbcb001865f75e")
+        if (itemName.Contains("t7") || itemName.Contains("thermal") || templateId == "5c110624d174af029e69734c")
         {
             return new NVGProfile
             {
@@ -89,7 +89,7 @@ public struct NVGProfile
         }
 
         // GPNVG-18 (Panoramic Quad Tube)
-        if (itemName.Contains("gpnvg") || templateId == "5c05580686f77416d042185c")
+        if (itemName.Contains("gpnvg") || templateId == "5c0558060db834001b735271")
         {
             return new NVGProfile
             {
@@ -104,7 +104,7 @@ public struct NVGProfile
         }
 
         // PVS-14 (Monocular)
-        if (itemName.Contains("pvs14") || itemName.Contains("pvs-14") || templateId == "57235b6f24597759bf5a30e1")
+        if (itemName.Contains("pvs14") || itemName.Contains("pvs-14") || templateId == "57235b6f24597759bf5a30f1")
         {
             return new NVGProfile
             {
@@ -148,8 +148,8 @@ public struct NVGProfile
             };
         }
 
-        // PNV-10T / N-15 (Soviet / Gen 1)
-        if (itemName.Contains("pnv") || itemName.Contains("n-15") || itemName.Contains("n15") || templateId == "5c06665c86f7746316223522" || templateId == "5c06968386f77477b01a6135")
+        // PNV-10T / PNV-57E / N-15 (Soviet / Gen 1)
+        if (itemName.Contains("pnv") || itemName.Contains("n-15") || itemName.Contains("n15") || templateId == "5c066e3a0db834001b7353f0" || templateId == "5c0696830db834001d23f5da" || templateId == "67506ca81f18589016006aa6")
         {
             return new NVGProfile
             {

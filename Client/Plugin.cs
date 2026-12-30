@@ -29,6 +29,7 @@ public class Plugin : BaseUnityPlugin
         new BotAimingDazzlePatch().Enable();
         new BotSoundStimulusPatch().Enable();
         new BotDeathPatch().Enable();
+        new RaidStartCleanupPatch().Enable();
 
         LogSource.LogInfo("BOT-Light-Laser-Vision 1.0.0 initialized successfully.");
     }

@@ -386,4 +386,18 @@ public static class LightDetectionService
     {
         BotStates.Remove(botId);
     }
+
+    public static void ClearAll()
+    {
+        BotStates.Clear();
+        s_LightBuffer.Clear();
+        s_LineBuffer.Clear();
+        _lastFrame = -1;
+        _frameRaycasts = 0;
+        _lastPlayerStateFrame = -1;
+        _isFlashlightOn = false;
+        _isLaserOn = false;
+        _isInfrared = false;
+        _hasLaserHit = false;
+    }
 }

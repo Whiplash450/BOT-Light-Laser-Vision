@@ -126,4 +126,9 @@ public static class TriangulationService
     {
         TrackingCache.Remove(botId);
     }
+
+    public static void ClearAll()
+    {
+        TrackingCache.Clear();
+    }
 }

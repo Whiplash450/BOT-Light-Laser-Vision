@@ -8,13 +8,19 @@ public static class BotRegistry
     private static readonly HashSet<BotOwner> _activeBots = new(64);
     private static readonly object _lock = new();
 
-    public static IReadOnlyCollection<BotOwner> ActiveBots
+    public static void CopyActiveBots(List<BotOwner> buffer)
     {
-        get
+        if (buffer == null) return;
+
+        buffer.Clear();
+        lock (_lock)
         {
-            lock (_lock)
+            foreach (var bot in _activeBots)
             {
-                return _activeBots;
+                if (bot != null)
+                {
+                    buffer.Add(bot);
+                }
             }
         }
     }

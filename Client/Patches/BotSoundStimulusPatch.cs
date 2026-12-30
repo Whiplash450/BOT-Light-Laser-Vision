@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Reflection;
 using BOT_Light_Laser_Vision.Configuration;
 using BOT_Light_Laser_Vision.Services;
@@ -10,6 +11,7 @@ namespace BOT_Light_Laser_Vision.Patches;
 
 public class BotSoundStimulusPatch : ModulePatch
 {
+    private static readonly List<BotOwner> s_BotBuffer = new(64);
     protected override MethodBase GetTargetMethod()
     {
         return AccessTools.Method(typeof(BotEventHandler), nameof(BotEventHandler.PlaySound));
@@ -38,14 +40,17 @@ public class BotSoundStimulusPatch : ModulePatch
             cueWeight = 1;
         }
 
-        // Iterate over fast active bot registry (zero scene hierarchy traversal)
+        // Iterate over a thread-safe snapshot of active bots (zero scene hierarchy traversal)
         float rangeSqr = power * power;
-        foreach (var bot in BotRegistry.ActiveBots)
+        BotRegistry.CopyActiveBots(s_BotBuffer);
+        for (int i = 0; i < s_BotBuffer.Count; i++)
         {
+            var bot = s_BotBuffer[i];
             if (bot != null && (bot.Position - position).sqrMagnitude <= rangeSqr)
             {
                 TriangulationService.RegisterSensoryCue(bot, cueWeight);
             }
         }
+        s_BotBuffer.Clear();
     }
 }
